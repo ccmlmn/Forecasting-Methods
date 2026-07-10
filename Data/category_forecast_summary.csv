@@ -1,0 +1,5 @@
+category,best_model,train_weeks,test_weeks,forecast_weeks,best_mape
+Films (English),Random Forest,243,8,8,0.0705398438396327
+Films (Non-English),Random Forest,243,8,8,0.17640000180501061
+TV (English),Linear Regression,243,8,8,0.0941775935427607
+TV (Non-English),Linear Regression,243,8,8,0.12351838418273689

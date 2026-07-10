@@ -1,0 +1,12 @@
+# Local Python environment
+venv/
+
+# Notebook outputs and generated reports
+historical_trend.png
+acf_pacf_plots.png
+forecast_plots.png
+category_forecast_4panel.png
+
+# Python cache
+__pycache__/
+*.pyc
