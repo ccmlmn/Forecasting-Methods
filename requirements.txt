@@ -9,3 +9,4 @@ pmdarima
 # ARIMA & Time Series testing packages
 statsmodels
 scipy
+streamlit
