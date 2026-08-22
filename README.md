@@ -34,12 +34,12 @@ Streaming demand is volatile and content-driven: a single tentpole release can m
 
 Holdout: last 8 weeks, trained on the preceding 243. The lag and rolling-mean features consume the first 4 of the 255 weeks, leaving 251 modelling rows (243 train + 8 test). Ranked by MAPE.
 
-| Model | RMSE | MAE | MAPE |
-|-------|-----:|----:|-----:|
+| Model                 |           RMSE |            MAE |      MAPE |
+| --------------------- | -------------: | -------------: | --------: |
 | **Linear Regression** | **35,039,084** | **27,020,816** | **4.86%** |
-| XGBoost | 44,181,119 | 39,725,188 | 7.13% |
-| Random Forest | 53,256,970 | 40,761,825 | 7.28% |
-| ARIMA (auto) | 156,285,350 | 145,079,679 | 27.13% |
+| XGBoost               |     44,181,119 |     39,725,188 |     7.13% |
+| Random Forest         |     53,256,970 |     40,761,825 |     7.28% |
+| ARIMA (auto)          |    156,285,350 |    145,079,679 |    27.13% |
 
 **Forecast** (`2026-05-24` → `2026-07-12`): ~4.69B total hours, ~586.3M weekly average, using Linear Regression.
 
@@ -120,10 +120,3 @@ Link: [Kaggle Netflix Dataset](https://www.kaggle.com/datasets/risakashiwabara/n
 ## Tech Stack
 
 Python 3.11 · pandas · NumPy · scikit-learn · XGBoost · statsmodels · pmdarima · Matplotlib · Altair · Streamlit
-<<<<<<< HEAD
-
-## License
-
-MIT — see [LICENSE](LICENSE). Built by [ccmlmn](https://github.com/ccmlmn).
-=======
->>>>>>> f053300933a763786f4450cb0fdae850614ee4a8
