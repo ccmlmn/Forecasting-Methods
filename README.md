@@ -21,7 +21,6 @@ Short-horizon demand forecasting on Netflix's global weekly Top 10 data. 255 wee
 - [Key Takeaways](#key-takeaways)
 - [Limitations](#limitations)
 - [Tech Stack](#tech-stack)
-- [License](#license)
 
 ## Business Problem
 
