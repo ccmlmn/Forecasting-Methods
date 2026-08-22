@@ -118,7 +118,3 @@ One row per title, per category, per week. 10,200 rows covering 2021-07-04 → 2
 ## Tech Stack
 
 Python 3.11 · pandas · NumPy · scikit-learn · XGBoost · statsmodels · pmdarima · Matplotlib · Altair · Streamlit
-
-## License
-
-MIT. Built by [ccmlmn](https://github.com/ccmlmn).
