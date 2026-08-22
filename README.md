@@ -94,6 +94,8 @@ The dashboard falls back to synthetic data if a CSV is missing, so it runs befor
 
 One row per title, per category, per week. 10,200 rows covering 2021-07-04 → 2026-05-17, across four categories (Films/TV × English/Non-English). Target is `weekly_hours_viewed`, aggregated to a weekly platform total.
 
+Link: [Kaggle Netflix Dataset](https://www.kaggle.com/datasets/risakashiwabara/netfllix-weekly-views-data)
+
 ## Method
 
 - **Features:** `lag_1`, `lag_2`, `lag_4`, `rolling_mean_4`, `month`, `week_num`.
