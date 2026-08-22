@@ -33,7 +33,7 @@ Streaming demand is volatile and content-driven: a single tentpole release can m
 
 ## Results
 
-Holdout: last 8 weeks, trained on the preceding 243. Ranked by MAPE.
+Holdout: last 8 weeks, trained on the preceding 243. The lag and rolling-mean features consume the first 4 of the 255 weeks, leaving 251 modelling rows (243 train + 8 test). Ranked by MAPE.
 
 | Model | RMSE | MAE | MAPE |
 |-------|-----:|----:|-----:|
@@ -48,7 +48,7 @@ Per-category winners: Films EN — Random Forest (7.05%), TV EN — Linear Regre
 
 ## Quickstart
 
-Requires Python 3.11+.
+Built and tested on Python 3.11.
 
 ```bash
 git clone https://github.com/ccmlmn/Forecasting-Methods.git
@@ -81,6 +81,7 @@ The dashboard falls back to synthetic data if a CSV is missing, so it runs befor
 ├── Netflix_Forecasting_Project.ipynb   # Cleaning → EDA → modelling → forecast
 ├── app.py                              # Streamlit dashboard
 ├── requirements.txt
+├── *.png                               # Figures written by the notebook (gitignored)
 └── Data/
     ├── 2026-05-25_global_weekly.csv        # Raw input
     ├── cleaned_dataset.csv
@@ -97,7 +98,7 @@ One row per title, per category, per week. 10,200 rows covering 2021-07-04 → 2
 ## Method
 
 - **Features:** `lag_1`, `lag_2`, `lag_4`, `rolling_mean_4`, `month`, `week_num`.
-- **Split:** chronological — last 8 weeks held out, no shuffling.
+- **Split:** chronological — last 8 weeks held out, no shuffling. Rows with incomplete lag/rolling windows are dropped first, so 251 of the 255 weeks are usable.
 - **Models:** Linear Regression, Random Forest, XGBoost, `auto_arima`. Selected on MAPE.
 - **Forecast:** winning model refit on the full series, projected 8 weeks recursively — each prediction feeds the lags for the next step. Same routine runs per category.
 - Outliers are detected but retained: extreme weeks are real blockbuster releases, not errors.
@@ -106,7 +107,7 @@ One row per title, per category, per week. 10,200 rows covering 2021-07-04 → 2
 
 - Demand is content-driven, not calendar-driven — sharp peaks around major releases.
 - Aggregate demand is predictable (~4.9% MAPE); segments are not (7–18%). Forecast at platform level for capacity; treat category numbers as directional.
-- Simple beats complex — with 243 training weeks, tree ensembles overfit release spikes and univariate ARIMA can't use the engineered features.
+- Simple beats complex — with only 243 training weeks, tree ensembles overfit release spikes and univariate ARIMA can't use the engineered features.
 
 ## Limitations
 
@@ -121,4 +122,4 @@ Python 3.11 · pandas · NumPy · scikit-learn · XGBoost · statsmodels · pmda
 
 ## License
 
-MIT. Built by [ccmlmn](https://github.com/ccmlmn).
+MIT — see [LICENSE](LICENSE). Built by [ccmlmn](https://github.com/ccmlmn).

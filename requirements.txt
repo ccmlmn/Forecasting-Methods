@@ -1,12 +1,18 @@
 pandas
 numpy
 matplotlib
-nbformat
 scikit-learn
 xgboost
-pmdarima
 
 # ARIMA & Time Series testing packages
 statsmodels
 scipy
+pmdarima
+
+# Notebook
+notebook
+nbformat
+
+# Dashboard
 streamlit
+altair
