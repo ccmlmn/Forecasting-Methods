@@ -1,5 +1,5 @@
 category,best_model,train_weeks,test_weeks,forecast_weeks,best_mape
-Films (English),Random Forest,243,8,8,0.0705398438396327
-Films (Non-English),Random Forest,243,8,8,0.17640000180501061
-TV (English),Linear Regression,243,8,8,0.0941775935427607
-TV (Non-English),Linear Regression,243,8,8,0.12351838418273689
+Films (English),Random Forest,155,96,8,0.25329770777864097
+Films (Non-English),XGBoost,155,96,8,0.3380036886660774
+TV (English),ARIMA,155,96,8,0.27041967522671573
+TV (Non-English),Linear Regression,155,96,8,0.2828093852346147

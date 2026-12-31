@@ -254,14 +254,14 @@ Films (English),2026-04-26,157300000.0,Historical,
 Films (English),2026-05-03,135900000.0,Historical,
 Films (English),2026-05-10,150100000.0,Historical,
 Films (English),2026-05-17,160600000.0,Historical,
-Films (English),2026-05-24,148785400.0,Forecast,Random Forest
-Films (English),2026-05-31,143195700.0,Forecast,Random Forest
-Films (English),2026-06-07,153425500.0,Forecast,Random Forest
-Films (English),2026-06-14,151519800.0,Forecast,Random Forest
-Films (English),2026-06-21,148950800.0,Forecast,Random Forest
-Films (English),2026-06-28,150512200.0,Forecast,Random Forest
-Films (English),2026-07-05,152128900.0,Forecast,Random Forest
-Films (English),2026-07-12,148121100.0,Forecast,Random Forest
+Films (English),2026-05-24,142643600.0,Forecast,Random Forest
+Films (English),2026-05-31,125564300.0,Forecast,Random Forest
+Films (English),2026-06-07,154658800.0,Forecast,Random Forest
+Films (English),2026-06-14,155931400.0,Forecast,Random Forest
+Films (English),2026-06-21,146115200.0,Forecast,Random Forest
+Films (English),2026-06-28,150161800.0,Forecast,Random Forest
+Films (English),2026-07-05,155468000.0,Forecast,Random Forest
+Films (English),2026-07-12,149169600.0,Forecast,Random Forest
 Films (Non-English),2021-07-04,41200000.0,Historical,
 Films (Non-English),2021-07-11,63500000.0,Historical,
 Films (Non-English),2021-07-18,61000000.0,Historical,
@@ -517,14 +517,14 @@ Films (Non-English),2026-04-26,36300000.0,Historical,
 Films (Non-English),2026-05-03,31700000.0,Historical,
 Films (Non-English),2026-05-10,49400000.0,Historical,
 Films (Non-English),2026-05-17,46900000.0,Historical,
-Films (Non-English),2026-05-24,36252200.0,Forecast,Random Forest
-Films (Non-English),2026-05-31,33596300.0,Forecast,Random Forest
-Films (Non-English),2026-06-07,46543700.0,Forecast,Random Forest
-Films (Non-English),2026-06-14,47849300.0,Forecast,Random Forest
-Films (Non-English),2026-06-21,37128000.0,Forecast,Random Forest
-Films (Non-English),2026-06-28,33110500.0,Forecast,Random Forest
-Films (Non-English),2026-07-05,46080400.0,Forecast,Random Forest
-Films (Non-English),2026-07-12,48438800.0,Forecast,Random Forest
+Films (Non-English),2026-05-24,73061728.0,Forecast,XGBoost
+Films (Non-English),2026-05-31,76719208.0,Forecast,XGBoost
+Films (Non-English),2026-06-07,63651428.0,Forecast,XGBoost
+Films (Non-English),2026-06-14,67186968.0,Forecast,XGBoost
+Films (Non-English),2026-06-21,64006264.0,Forecast,XGBoost
+Films (Non-English),2026-06-28,72587320.0,Forecast,XGBoost
+Films (Non-English),2026-07-05,53942172.0,Forecast,XGBoost
+Films (Non-English),2026-07-12,49236680.0,Forecast,XGBoost
 TV (English),2021-07-04,293910000.0,Historical,
 TV (English),2021-07-11,300490000.0,Historical,
 TV (English),2021-07-18,332560000.0,Historical,
@@ -780,14 +780,14 @@ TV (English),2026-04-26,184600000.0,Historical,
 TV (English),2026-05-03,212500000.0,Historical,
 TV (English),2026-05-10,204900000.0,Historical,
 TV (English),2026-05-17,241400000.0,Historical,
-TV (English),2026-05-24,222967849.34172437,Forecast,Linear Regression
-TV (English),2026-05-31,206509657.62988853,Forecast,Linear Regression
-TV (English),2026-06-07,226863526.12603715,Forecast,Linear Regression
-TV (English),2026-06-14,242731032.99574745,Forecast,Linear Regression
-TV (English),2026-06-21,224430374.9421625,Forecast,Linear Regression
-TV (English),2026-06-28,217676171.84909248,Forecast,Linear Regression
-TV (English),2026-07-05,238954457.59260258,Forecast,Linear Regression
-TV (English),2026-07-12,244256768.69917467,Forecast,Linear Regression
+TV (English),2026-05-24,267107356.1792296,Forecast,ARIMA
+TV (English),2026-05-31,276613307.95044744,Forecast,ARIMA
+TV (English),2026-06-07,280511869.06689084,Forecast,ARIMA
+TV (English),2026-06-14,282110738.821802,Forecast,ARIMA
+TV (English),2026-06-21,282766463.95136005,Forecast,ARIMA
+TV (English),2026-06-28,283035388.5740275,Forecast,ARIMA
+TV (English),2026-07-05,283145679.3794532,Forecast,ARIMA
+TV (English),2026-07-12,283190911.614571,Forecast,ARIMA
 TV (Non-English),2021-07-04,181910000.0,Historical,
 TV (Non-English),2021-07-11,141690000.0,Historical,
 TV (Non-English),2021-07-18,159190000.0,Historical,
@@ -1043,11 +1043,11 @@ TV (Non-English),2026-04-26,123900000.0,Historical,
 TV (Non-English),2026-05-03,156700000.0,Historical,
 TV (Non-English),2026-05-10,128300000.0,Historical,
 TV (Non-English),2026-05-17,194500000.0,Historical,
-TV (Non-English),2026-05-24,184783691.2363762,Forecast,Linear Regression
-TV (Non-English),2026-05-31,136501167.7469484,Forecast,Linear Regression
-TV (Non-English),2026-06-07,152022273.16603333,Forecast,Linear Regression
-TV (Non-English),2026-06-14,200537467.73643303,Forecast,Linear Regression
-TV (Non-English),2026-06-21,181239375.54832363,Forecast,Linear Regression
-TV (Non-English),2026-06-28,140202156.41787022,Forecast,Linear Regression
-TV (Non-English),2026-07-05,167090608.7159735,Forecast,Linear Regression
-TV (Non-English),2026-07-12,205319029.62606665,Forecast,Linear Regression
+TV (Non-English),2026-05-24,226191399.67369846,Forecast,Linear Regression
+TV (Non-English),2026-05-31,215216719.09674776,Forecast,Linear Regression
+TV (Non-English),2026-06-07,209401140.53969637,Forecast,Linear Regression
+TV (Non-English),2026-06-14,209061554.0873403,Forecast,Linear Regression
+TV (Non-English),2026-06-21,205080794.67842013,Forecast,Linear Regression
+TV (Non-English),2026-06-28,201214571.30012244,Forecast,Linear Regression
+TV (Non-English),2026-07-05,199913497.64480406,Forecast,Linear Regression
+TV (Non-English),2026-07-12,199514261.41430387,Forecast,Linear Regression
