@@ -14,5 +14,5 @@ notebook
 nbformat
 
 # Dashboard
-streamlit
+streamlit>=1.59
 altair

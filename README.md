@@ -8,7 +8,7 @@
   <img alt="License" src="https://img.shields.io/badge/License-MIT-green">
 </p>
 
-Short-horizon demand forecasting on Netflix's global weekly Top 10 data. 255 weeks of history (Jul 2021 – May 2026), four models benchmarked on a chronological holdout, and an 8-week forecast served through a Streamlit dashboard.
+Short-horizon demand forecasting on Netflix's global weekly Top 10 data. 255 weeks of history (Jul 2021 – May 2026), seven models compared over 12 separate 8-week backtests, and an 8-week forecast served through a Streamlit dashboard.
 
 ## Table of Contents
 
@@ -28,22 +28,29 @@ Streaming demand is volatile and content-driven: a single tentpole release can m
 
 1. **How many viewing hours should we expect over the next 8 weeks?** — drives streaming capacity and infrastructure provisioning.
 2. **Which content segments are trending up or down?** — drives licensing and production budget allocation.
-3. **How much do we trust the number?** — every forecast is published alongside its holdout error, so decisions carry a known confidence envelope.
+3. **How much do we trust the number?** — every forecast is published alongside its average backtest error.
 
 ## Results
 
-Holdout: last 8 weeks, trained on the preceding 243. The lag and rolling-mean features consume the first 4 of the 255 weeks, leaving 251 modelling rows (243 train + 8 test). Ranked by MAPE.
+Each model predicts 8 weeks ahead using past data only. This is repeated over 12 separate 8-week periods (the last 96 weeks), and the errors are averaged. Ranked by MAPE.
 
-| Model                 |           RMSE |            MAE |      MAPE |
-| --------------------- | -------------: | -------------: | --------: |
-| **Linear Regression** | **35,039,084** | **27,020,816** | **4.86%** |
-| XGBoost               |     44,181,119 |     39,725,188 |     7.13% |
-| Random Forest         |     53,256,970 |     40,761,825 |     7.28% |
-| ARIMA (auto)          |    156,285,350 |    145,079,679 |    27.13% |
+| Model              |            RMSE |             MAE |       MAPE |
+| ------------------ | --------------: | --------------: | ---------: |
+| **Seasonal Naive** | **122,371,600** |  **97,050,000** | **13.92%** |
+| Random Forest      |     121,085,300 |      99,832,630 |     14.73% |
+| Linear Regression  |     119,576,400 |      99,215,480 |     15.19% |
+| Holt-Winters       |     127,481,000 |     107,121,600 |     15.73% |
+| XGBoost            |     131,098,500 |     107,437,700 |     16.23% |
+| ARIMA (auto)       |     146,560,400 |     125,538,300 |     18.21% |
+| Naive              |     151,919,000 |     132,216,700 |     19.37% |
 
-**Forecast** (`2026-05-24` → `2026-07-12`): ~4.69B total hours, ~586.3M weekly average, using Linear Regression.
+The top models are close: Seasonal Naive has the lowest MAPE and MAE, while Linear Regression has the lowest RMSE.
 
-Per-category winners: Films EN — Random Forest (7.05%), TV EN — Linear Regression (9.42%), TV Non-EN — Linear Regression (12.35%), Films Non-EN — Random Forest (17.64%). Aggregate demand is much easier to predict than any single segment.
+**Forecast** (`2026-05-24` → `2026-07-12`): ~5.76B total hours, ~720.4M weekly average, using Seasonal Naive.
+
+> Seasonal Naive repeats the same weeks from last year, including last year's hits. The forecast peak of 952M hours (week of 2026-06-28) copies the week *Squid Game* Season 3 was released. Without a similar release this year, that peak is probably too high.
+
+Per-category winners: Films EN — Random Forest (25.33%), TV EN — ARIMA (27.04%), TV Non-EN — Linear Regression (28.28%), Films Non-EN — XGBoost (33.80%).
 
 ## Quickstart
 
@@ -60,7 +67,7 @@ venv\Scripts\activate          # Windows
 pip install -r requirements.txt
 ```
 
-Run the analysis (regenerates all CSVs in `Data/` and the PNG figures):
+Run the analysis (regenerates the CSVs in `Data/` and the PNG figures, about 2–3 minutes):
 
 ```bash
 jupyter notebook Netflix_Forecasting_Project.ipynb
@@ -72,7 +79,7 @@ Launch the dashboard at `http://localhost:8501`:
 streamlit run app.py
 ```
 
-The dashboard falls back to synthetic data if a CSV is missing, so it runs before the notebook has been executed.
+The CSVs are included in the repo, so the dashboard runs straight away. If one is missing, it shows a message instead of a forecast.
 
 ## Structure
 
@@ -98,24 +105,27 @@ Link: [Kaggle Netflix Dataset](https://www.kaggle.com/datasets/risakashiwabara/n
 
 ## Method
 
-- **Features:** `lag_1`, `lag_2`, `lag_4`, `rolling_mean_4`, `month`, `week_num`.
-- **Split:** chronological — last 8 weeks held out, no shuffling. Rows with incomplete lag/rolling windows are dropped first, so 251 of the 255 weeks are usable.
-- **Models:** Linear Regression, Random Forest, XGBoost, `auto_arima`. Selected on MAPE.
-- **Forecast:** winning model refit on the full series, projected 8 weeks recursively — each prediction feeds the lags for the next step. Same routine runs per category.
-- Outliers are detected but retained: extreme weeks are real blockbuster releases, not errors.
+- **Univariate models** (Naive, Seasonal Naive, Holt-Winters, `auto_arima`) use only past weekly totals.
+- **ML models** (Linear Regression, Random Forest, XGBoost) use `lag_1`, `lag_2`, `lag_4`, `rolling_mean_4`, `month` and `week_num`. All lag and rolling features use past weeks only. They forecast recursively: each prediction feeds the lags for the next week.
+- **Backtest:** 12 non-overlapping 8-week periods in time order, no shuffling. Models are refit before each period on the data available at that point.
+- **Selection:** lowest average MAPE. The winner is refit on the full series and used for the 8-week forecast. The same routine runs per category.
+- **Seasonality:** decomposition with a 52-week period shows a yearly pattern, mainly a New Year peak.
+- Outliers are kept: extreme weeks are real blockbuster releases, not errors.
 
 ## Key Takeaways
 
-- Demand is content-driven, not calendar-driven — sharp peaks around major releases.
-- Aggregate demand is predictable (~4.9% MAPE); segments are not (7–18%). Forecast at platform level for capacity; treat category numbers as directional.
-- Simple beats complex — with only 243 training weeks, tree ensembles overfit release spikes and univariate ARIMA can't use the engineered features.
+- A simple baseline is hard to beat: repeating last year has a lower average MAPE than every trained model here.
+- Total demand (~14% MAPE) is easier to predict than any single category (25–34%). Treat category numbers as directional.
+- Demand has a clear New Year peak. Outside it, large movements mostly follow major releases, which none of these models can see in advance.
+- An earlier version reported 4.86% MAPE. That figure was too low because the rolling mean included the week being predicted. This has been fixed.
 
 ## Limitations
 
 - Top 10 coverage only, not full-catalogue viewing.
-- Recursive forecasting compounds error across the horizon; MAPE is a single holdout figure, not a per-step guarantee.
+- Top 10 rankings stop following hours viewed from 18 June 2023, when views data first appears. The titles counted before and after that date may not be fully comparable.
+- No release calendar, so upcoming hits are not included.
 - Point forecasts only — no prediction intervals.
-- One chronological split rather than rolling-origin cross-validation.
+- The winner is chosen and scored on the same backtest, so its error may be slightly optimistic.
 
 ## Tech Stack
 

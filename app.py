@@ -153,6 +153,11 @@ st.markdown("""
         display: block;
         margin-bottom: 12px;
     }
+    .insight-card li strong, .insight-card p strong {
+        display: inline !important;
+        font-size: inherit !important;
+        margin: 0 !important;
+    }
     
     .insight-card ul, .insight-card ol {
         padding-left: 1.2rem;
@@ -198,65 +203,23 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # -----------------------------------------------------------------------------
-# 2. DATA LOADERS & HELPERS (Ensuring robust fallback execution)
+# 2. DATA LOADERS & HELPERS (stops with a message if a CSV is missing)
 # -----------------------------------------------------------------------------
+REQUIRED_FILES = [
+    "cleaned_dataset.csv",
+    "forecasted_values.csv",
+    "evaluation_tables.csv",
+    "powerbi_category_forecasts.csv",
+    "category_forecast_summary.csv",
+]
+missing_files = [name for name in REQUIRED_FILES if not (DATA_DIR / name).exists()]
+if missing_files:
+    st.error(f"Missing data files: {', '.join(missing_files)}. Run Netflix_Forecasting_Project.ipynb to create them.")
+    st.stop()
+
 @st.cache_data
 def load_csv(filename: str) -> pd.DataFrame:
-    try:
-        return pd.read_csv(DATA_DIR / filename)
-    except Exception:
-        # High-Fidelity Mock Fallback structures to keep dashboard functional anywhere
-        if filename == "cleaned_dataset.csv":
-            dates = pd.date_range(start="2024-01-07", periods=100, freq="W")
-            data = []
-            for date in dates:
-                data.append({"week": date, "weekly_hours_viewed": 42000000 + (date.dayofyear * 12000), "category": "TV (English)"})
-                data.append({"week": date, "weekly_hours_viewed": 38000000 + (date.dayofyear * 9500), "category": "Films (English)"})
-                data.append({"week": date, "weekly_hours_viewed": 15000000 + (date.dayofyear * 4000), "category": "TV (Non-English)"})
-                data.append({"week": date, "weekly_hours_viewed": 12000000 + (date.dayofyear * 3500), "category": "Films (Non-English)"})
-            return pd.DataFrame(data)
-        elif filename == "forecasted_values.csv":
-            dates = pd.date_range(start="2025-12-07", periods=8, freq="W")
-            return pd.DataFrame({
-                "week": dates,
-                "forecast_hours_viewed": [107000000 + (i * 240000) for i in range(8)]
-            })
-        elif filename == "evaluation_tables.csv":
-            return pd.DataFrame({
-                "Model": ["Linear Regression", "Random Forest Regressor", "XGBoost Regressor", "Seasonal Naive Baseline"],
-                "RMSE": [1154204, 1842509, 2110480, 3450210],
-                "MAE": [930112, 1340110, 1650229, 2910440],
-                "MAPE": [0.0142, 0.0225, 0.0261, 0.0410]
-            })
-        elif filename == "powerbi_category_forecasts.csv":
-            dates = pd.date_range(start="2024-01-07", periods=108, freq="W")
-            data = []
-            categories = ["TV (English)", "Films (English)", "TV (Non-English)", "Films (Non-English)"]
-            base_values = {
-                "TV (English)": 42000000, "Films (English)": 38000000,
-                "TV (Non-English)": 15000000, "Films (Non-English)": 12000000
-            }
-            factors = {
-                "TV (English)": 1200, "Films (English)": 900,
-                "TV (Non-English)": 500, "Films (Non-English)": 400
-            }
-            # Historical TV segment block
-            for d in dates[:100]:
-                for cat in categories:
-                    data.append({"week": d, "weekly_hours_viewed": base_values[cat] + (d.dayofyear * factors[cat]), "category": cat, "data_type": "Historical"})
-            # Forecast TV segment block
-            for d in dates[100:]:
-                for cat in categories:
-                    data.append({"week": d, "weekly_hours_viewed": (base_values[cat] * 1.05) + (d.dayofyear * factors[cat] * 1.1), "category": cat, "data_type": "Forecast"})
-            return pd.DataFrame(data)
-        elif filename == "category_forecast_summary.csv":
-            return pd.DataFrame({
-                "category": ["TV (English)", "Films (English)", "TV (Non-English)", "Films (Non-English)"],
-                "best_model": ["Linear Regression", "Random Forest Regressor", "XGBoost Regressor", "Linear Regression"],
-                "best_mape": [0.0110, 0.0185, 0.0210, 0.0145],
-                "forecast_weeks": [8, 8, 8, 8]
-            })
-        return pd.DataFrame()
+    return pd.read_csv(DATA_DIR / filename)
 
 @st.cache_data
 def load_base_data() -> pd.DataFrame:
@@ -349,13 +312,9 @@ if focused_category is not None:
     historical_start_week = cat_weekly["week"].min() if not cat_weekly.empty else weekly["week"].min()
     
     # Best model calculation for focused category
-    try:
-        cat_summary_row = category_summary_df[category_summary_df["category"] == focused_category].iloc[0]
-        best_overall_model = cat_summary_row["best_model"]
-        best_overall_mape = float(cat_summary_row["best_mape"])
-    except IndexError:
-        best_overall_model = "Linear Regression"
-        best_overall_mape = 0.0150
+    cat_summary_row = category_summary_df[category_summary_df["category"] == focused_category].iloc[0]
+    best_overall_model = cat_summary_row["best_model"]
+    best_overall_mape = float(cat_summary_row["best_mape"])
         
     executive_forecast_direction = (forecast_8w_avg / historical_avg_weekly - 1) if historical_avg_weekly > 0 else 0.0
     
@@ -399,6 +358,21 @@ if not active_history_df.empty and not active_forecast_df.empty:
 else:
     connected_forecast_df = active_forecast_df
 
+# Seasonal Naive repeats last year's weeks, so say where the forecast peak comes from
+seasonal_naive_note = None
+if best_overall_model == "Seasonal Naive":
+    peak_week = active_forecast_df.loc[active_forecast_df["forecast_hours_viewed"].idxmax(), "week"]
+    source_week = peak_week - pd.Timedelta(weeks=52)
+    source_titles = df[df["week"] == source_week]
+    if focused_category is not None:
+        source_titles = source_titles[source_titles["category"] == focused_category]
+    top_title = source_titles.loc[source_titles["weekly_hours_viewed"].idxmax()]
+    seasonal_naive_note = (
+        f"**How to read this forecast:** Seasonal Naive repeats the same weeks from last year, including last year's hits. "
+        f"The peak in the week of {peak_week:%d %b %Y} copies the week of {source_week:%d %b %Y}, when **{top_title['show_title']}** "
+        f"had {top_title['weekly_hours_viewed'] / 1e6:,.0f}M hours. Without a similar release this year, that peak is probably too high."
+    )
+
 # -----------------------------------------------------------------------------
 # 6. HEADER HERO BANNER
 # -----------------------------------------------------------------------------
@@ -406,7 +380,7 @@ st.markdown(
     """
     <div class="hero">
         <h1>Netflix Weekly Viewing Dashboard</h1>
-        <p>Premium operational intelligence console. Real-time access to rolling 8-week ahead forecast models, system performance metrics, and content consumption profiling.</p>
+        <p>8-week forecast of Netflix Top 10 viewing hours, with model accuracy and viewing patterns. Based on weekly data, not a live feed.</p>
     </div>
     """,
     unsafe_allow_html=True,
@@ -432,12 +406,12 @@ st.markdown(
         <div class="summary-card">
             <div class="label">Primary Model Choice</div>
             <div class="value">{best_overall_model}</div>
-            <div class="detail">Verified optimal algorithm for this category. Holdout validation MAPE scored at {safe_percent(best_overall_mape)}.</div>
+            <div class="detail">Lowest average error of 7 models. MAPE {safe_percent(best_overall_mape)} across 12 separate 8-week tests.</div>
         </div>
         <div class="summary-card">
             <div class="label">Demand Outlook Trend</div>
             <div class="value">{executive_forecast_direction:+.1%}</div>
-            <div class="detail">Expected shift in upcoming forecast averages compared directly to historical consumption averages.</div>
+            <div class="detail">Forecast weekly average compared with the average of all past weeks.</div>
         </div>
     </div>
     """,
@@ -452,7 +426,8 @@ col3.metric("Historical Weekly Average", format_number(historical_avg_weekly))
 if focused_category is not None:
     col4.metric("Subsegment Best Fit", f"{best_overall_model} ({safe_percent(best_overall_mape)})")
 else:
-    col4.metric("Best Overall Category Submodel", f"{category_summary_df.sort_values('best_mape').iloc[0]['best_model']} (TV)")
+    most_accurate = category_summary_df.loc[category_summary_df["best_mape"].idxmin()]
+    col4.metric("Most Predictable Category", most_accurate["category"], f"{most_accurate['best_model']}, {safe_percent(most_accurate['best_mape'])} MAPE", delta_color="off", delta_arrow="off")
 
 # -----------------------------------------------------------------------------
 # 8. FORECAST & MODEL PERFORMANCE TABS (Altair Interactive Plots)
@@ -529,11 +504,13 @@ with tab1:
     )
 
     layered_chart1 = get_dark_theme_chart(alt.layer(hist_line, hist_tooltips, fore_line, fore_tooltips).properties(height=380))
-    st.altair_chart(layered_chart1, use_container_width=True)
+    st.altair_chart(layered_chart1, width="stretch")
     
     st.info(
-        f"Displaying reactive plot for: **{selected_category}**. Winning algorithm model holds a testing set MAPE of {safe_percent(best_overall_mape)}."
+        f"Showing **{selected_category}**. Forecast model: **{best_overall_model}**, average backtest MAPE {safe_percent(best_overall_mape)}."
     )
+    if seasonal_naive_note:
+        st.warning(seasonal_naive_note)
 
 with tab2:
     # Isolated Forecast Line chart (Clean solid lines, red)
@@ -560,9 +537,9 @@ with tab2:
     )
 
     layered_chart2 = get_dark_theme_chart(alt.layer(fore_only_line, fore_only_tooltips).properties(height=380))
-    st.altair_chart(layered_chart2, use_container_width=True)
+    st.altair_chart(layered_chart2, width="stretch")
     st.write(
-        f"This isolated window enables operational engineers and planning divisions to allocate streaming capacity and license funds specifically for **{selected_category}** portfolios."
+        f"The next 8 weeks only, for **{selected_category}**."
     )
 
 with tab3:
@@ -578,19 +555,19 @@ with tab3:
                     "MAPE": "{:.2%}",
                 }
             ),
-            use_container_width=True,
+            width="stretch",
         )
-        st.caption("Leaderboard ranking displays platform-wide evaluations to compare structural forecasting properties.")
+        st.caption("Total demand only. Average error over 12 separate 8-week forecasts, each using past data only. The top models are close, so the ranking is not final.")
         
     with col_lead_r:
         if focused_category is not None:
             st.markdown(f"""
                 <div class="insight-card" style="margin-top:0px;">
                     <strong>Segment Specific Best Fit</strong>
-                    <p style="color:#aaaaaa; font-size:0.9rem;">For the active focus <strong>{focused_category}</strong>, the optimal validation algorithm differs from overall aggregates:</p>
+                    <p style="color:#aaaaaa; font-size:0.9rem;">For the active focus <strong>{focused_category}</strong>, the model with the lowest backtest error is:</p>
                     <ul style="margin-top:10px;">
                         <li>Best Algorithm: <strong style="color:#E50914;">{best_overall_model}</strong></li>
-                        <li>Holdout Error Metric: <strong style="color:#E50914;">{safe_percent(best_overall_mape)} MAPE</strong></li>
+                        <li>Average Backtest Error: <strong style="color:#E50914;">{safe_percent(best_overall_mape)} MAPE</strong></li>
                         <li>Horizon Status: <strong>8 Weeks Active</strong></li>
                     </ul>
                 </div>
@@ -599,7 +576,7 @@ with tab3:
             st.markdown(f"""
                 <div class="insight-card" style="margin-top:0px;">
                     <strong>Submodel Category Summary</strong>
-                    <p style="color:#aaaaaa; font-size:0.9rem;">To maximize portfolio efficiency, optimize and run specific submodels per content group:</p>
+                    <p style="color:#aaaaaa; font-size:0.9rem;">Each category uses the model with its own lowest backtest error:</p>
                     <table style="width:100%; color:#e5e5e5; font-size:0.85rem; border-collapse: collapse; margin-top:8px;">
                         <tr style="border-bottom:1px solid #333; text-align:left;">
                             <th style="padding:4px;">Segment</th>
@@ -673,11 +650,11 @@ with tab4:
     )
 
     layered_chart4 = get_dark_theme_chart(alt.layer(cat_hist_line, cat_hist_tooltips, cat_fore_line, cat_fore_tooltips).properties(height=380))
-    st.altair_chart(layered_chart4, use_container_width=True)
+    st.altair_chart(layered_chart4, width="stretch")
 
     category_best_row = category_summary_df[category_summary_df["category"] == category_choice].iloc[0]
     st.success(
-        f"Best model for {category_choice}: {category_best_row['best_model']} | Best MAPE: {category_best_row['best_mape']:.2%} | Forecast horizon: {int(category_best_row['forecast_weeks'])} weeks"
+        f"Best model for {category_choice}: {category_best_row['best_model']} | Average backtest MAPE: {category_best_row['best_mape']:.2%} | Forecast horizon: {int(category_best_row['forecast_weeks'])} weeks"
     )
 
 # -----------------------------------------------------------------------------
@@ -713,8 +690,8 @@ with eda1:
         ]
     ).properties(height=350)
     
-    st.altair_chart(get_dark_theme_chart(hist_eda), use_container_width=True)
-    st.write(f"The spread visualizes standard baseline consumption frequency for **{selected_category}**.")
+    st.altair_chart(get_dark_theme_chart(hist_eda), width="stretch")
+    st.write(f"How often each level of weekly viewing occurs for **{selected_category}**.")
 
 with eda2:
     if focused_category is not None:
@@ -738,7 +715,7 @@ with eda2:
             ]
         ).properties(height=350)
         
-        st.altair_chart(get_dark_theme_chart(category_chart), use_container_width=True)
+        st.altair_chart(get_dark_theme_chart(category_chart), width="stretch")
         st.write(f"Portfolio Segment Scale: '{focused_category}' Highlighted in red.")
     else:
         # Global format bar chart (TV vs Films)
@@ -757,8 +734,8 @@ with eda2:
             ]
         ).properties(height=350)
         
-        st.altair_chart(get_dark_theme_chart(format_chart), use_container_width=True)
-        st.write("Ensuring aggregate format insights are monitored prevents capital allocation over-clustering.")
+        st.altair_chart(get_dark_theme_chart(format_chart), width="stretch")
+        st.write("Total Top 10 viewing hours by format, across all weeks.")
 
 with eda3:
     # Monthly Seasonality averages
@@ -782,8 +759,8 @@ with eda3:
         ]
     ).properties(height=350)
     
-    st.altair_chart(get_dark_theme_chart(season_chart), use_container_width=True)
-    st.write(f"Monthly demand variations highlight cyclical consumption. Align premier release schedules to optimize audience engagement patterns.")
+    st.altair_chart(get_dark_theme_chart(season_chart), width="stretch")
+    st.write(f"Average weekly hours by month. With about 5 years of data, one big release can lift a month's average.")
 
 # -----------------------------------------------------------------------------
 # 10. MANAGEMENT INSIGHTS & RECOMMENDATIONS (Glow HTML Symmetrical Layout - image_7b0788.png)
@@ -792,15 +769,18 @@ st.markdown("<div class='section-title'>Management Insights & Strategic Playbook
 
 # Segment specific recommendation copying
 if focused_category is not None:
-    rec_one = f"Coordinate operational server caching priorities using model <strong>{best_overall_model}</strong> predictions."
-    rec_two = f"Verify active portfolio baseline values before releasing marketing funds into the <strong>{focused_category}</strong> tier."
-    rec_three = "Deploy customized licensing models to mitigate seasonal low-weeks identified on the category timeline."
-    rec_four = "Audit MAPE metrics weekly on active local partitions to protect modeling accuracy boundaries."
+    rec_one = f"Use the <strong>{focused_category}</strong> forecast as a direction, not an exact target. Its average error is {safe_percent(best_overall_mape)}."
+    rec_two = "Check the release schedule before acting on the forecast, because the models do not know about upcoming titles."
+    rec_three = f"Plan for a range around the forecast weekly average of {format_number(forecast_8w_avg)} hours."
+    rec_four = "Use the total forecast for capacity planning, since it is more accurate than any single category."
 else:
-    rec_one = "Prioritize structural capital backing into high-retention English TV Series formats."
-    rec_two = "Leverage rolling aggregate predictions to optimize general content scheduling plans."
-    rec_three = "Deploy premier original contents inside strong seasonality months (specifically Q4 windows)."
-    rec_four = "Ensure correct category summary audits are validated prior to locking final production budgets."
+    tv_share = df.loc[df["Format"] == "TV", "weekly_hours_viewed"].sum() / df["weekly_hours_viewed"].sum()
+    peak_month = weekly.groupby("month")["weekly_hours_viewed"].mean().idxmax()
+    peak_month_name = pd.Timestamp(2000, int(peak_month), 1).strftime("%B")
+    rec_one = f"Plan most capacity around TV, which makes up {tv_share:.0%} of Top 10 viewing hours."
+    rec_two = f"Prepare for higher demand around New Year. {peak_month_name} has the highest average weekly hours."
+    rec_three = "Check the release schedule before acting on the forecast, because the models do not know about upcoming titles."
+    rec_four = "Use category forecasts as a direction only, since their errors are higher than the total."
 
 # Unified HTML Flex Row to guarantee absolute symmetrical matching height (Fixes image_7b0788.png)
 st.markdown(
@@ -810,11 +790,11 @@ st.markdown(
         <div class="insight-card">
             <strong>Key Analytics Readout: {selected_category}</strong>
             <ul style="margin-top: 10px;">
-                <li>The tactical rolling projection window is stable at <strong>8 weeks</strong>, matching platform baseline rules.</li>
-                <li>Active Segment Choice: <strong>{selected_category}</strong> has loaded into the data pipeline.</li>
-                <li>The optimal mathematical forecaster for this view is <strong>{best_overall_model}</strong>.</li>
-                <li>Expected forecast average shifts by <strong style="color:#E50914;">{executive_forecast_direction:+.1%}</strong> against active historical baseline levels.</li>
-                <li>Leaderboard verification establishes general model safety levels with overall validation test parameters.</li>
+                <li>The forecast covers the next <strong>8 weeks</strong>.</li>
+                <li>Average backtest error: <strong>{safe_percent(best_overall_mape)}</strong> MAPE.</li>
+                <li>The model with the lowest backtest error for this view is <strong>{best_overall_model}</strong>.</li>
+                <li>The forecast weekly average is <strong style="color:#E50914;">{executive_forecast_direction:+.1%}</strong> compared with the average of all past weeks.</li>
+                <li>The data covers Top 10 titles only, not everything watched on Netflix.</li>
             </ul>
         </div>
         <!-- Card 2: Strategic Playbook Directives -->
@@ -825,7 +805,7 @@ st.markdown(
                 <li>{rec_two}</li>
                 <li>{rec_three}</li>
                 <li>{rec_four}</li>
-                <li>Review category error distributions regularly to optimize precision across platforms.</li>
+                <li>Rerun the notebook when new weekly data arrives, and compare the forecast with what happened.</li>
             </ol>
         </div>
     </div>
