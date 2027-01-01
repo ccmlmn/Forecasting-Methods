@@ -177,6 +177,17 @@ st.markdown("""
         }
     }
     
+    /* Let long metric values wrap instead of being cut off */
+    [data-testid="stMetricValue"], [data-testid="stMetricValue"] * {
+        white-space: normal !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+    }
+    [data-testid="stMetricValue"] {
+        font-size: 1.7rem;
+        line-height: 1.25;
+    }
+
     /* Tabs Customization styling */
     .stTabs [data-baseweb="tab-list"] {
         gap: 8px;
@@ -274,7 +285,7 @@ st.sidebar.markdown(
     <p style="color:#b3b3b3; font-size:0.85rem; margin-top:8px; line-height:1.5;">
         • Monitor category-specific trends to identify structural changes.<br>
         • Check evaluation leaderboards to verify forecasting reliability.<br>
-        • Dynamically inspect seasonal profiles for tactical budget decisions.
+        • Use seasonal patterns to see when demand is usually higher.
     </p>
     """,
     unsafe_allow_html=True
