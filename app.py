@@ -16,7 +16,7 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# Custom CSS for Premium Cinematic Black and Red Aesthetics
+# Custom CSS: black and red theme
 st.markdown("""
     <style>
     /* Dark Cinematic App Container */
@@ -289,14 +289,14 @@ if focused_category is not None:
     """, unsafe_allow_html=True)
 
 # -----------------------------------------------------------------------------
-# 5. DYNAMIC REACTIVE PIPELINE CALCULATIONS (Guarding image_6e3e1e.png KeyError)
+# 5. METRICS FOR THE SELECTED CATEGORY
 # -----------------------------------------------------------------------------
 if focused_category is not None:
     # FILTER METRICS TO ACTIVE CATEGORY ONLY
     cat_hist = df[df["category"] == focused_category].sort_values("week")
     cat_weekly = cat_hist.groupby("week", as_index=False)["weekly_hours_viewed"].sum()
     
-    # Bug Fix for KeyError: 'month' (image_6e3e1e.png)
+    # Month columns are used by the seasonality chart
     cat_weekly["month"] = cat_weekly["week"].dt.month
     cat_weekly["month_name"] = cat_weekly["week"].dt.strftime("%b")
     
@@ -341,12 +341,12 @@ else:
     active_history_df = weekly
     active_forecast_df = forecast_df
 
-# Ensure temporal columns are ALWAYS present in the history dataframe to prevent image_6e3e1e.png KeyErrors
+# The seasonality chart needs month columns in both views
 active_history_df["month"] = active_history_df["week"].dt.month
 active_history_df["month_name"] = active_history_df["week"].dt.strftime("%b")
 
 # -----------------------------------------------------------------------------
-# CONNECTOR ENGINE (Resolves visual separation gap shown in image_7aff48.png)
+# Join the forecast line to the last historical point
 # -----------------------------------------------------------------------------
 if not active_history_df.empty and not active_forecast_df.empty:
     # Extract the absolute final historical data point
@@ -466,7 +466,7 @@ with tab1:
         y=alt.Y('weekly_hours_viewed:Q', title='Weekly Viewing Hours')
     )
 
-    # 1b. Highly-Sensitive Tooltip Layer (Resolves hover issues requested in feedback)
+    # 1b. Near-invisible points that give a larger hover area for tooltips
     hist_tooltips = alt.Chart(active_history_df).mark_circle(
         size=100,
         color='#888888',
@@ -480,7 +480,7 @@ with tab1:
         ]
     )
 
-    # 2. Connected Forecast Layer (Clean solid red line, NO DASHES OR POINTS - Resolves image_7aff48.png & image_7af801.png)
+    # 2. Forecast layer, starting at the last historical point
     fore_line = alt.Chart(connected_forecast_df).mark_line(
         color='#E50914',
         strokeWidth=3.0
@@ -658,7 +658,7 @@ with tab4:
     )
 
 # -----------------------------------------------------------------------------
-# 9. EXPLORATORY DATA ANALYSIS (EDA) SECTION (Polished Interactive Charts)
+# 9. EXPLORATORY DATA ANALYSIS (EDA)
 # -----------------------------------------------------------------------------
 st.markdown("<div class='section-title'>Exploratory Data Analysis (EDA)</div>", unsafe_allow_html=True)
 eda1, eda2, eda3 = st.tabs([
@@ -699,7 +699,7 @@ with eda2:
         category_totals = df.groupby("category", as_index=False)["weekly_hours_viewed"].sum().sort_values("weekly_hours_viewed")
         category_totals["is_focused"] = category_totals["category"] == focused_category
         
-        # Version-Proof conditional mapping in pandas
+        # Highlight the selected category
         category_totals["color_val"] = category_totals["is_focused"].map({True: '#E50914', False: '#262626'})
         
         category_chart = alt.Chart(category_totals).mark_bar(
@@ -763,7 +763,7 @@ with eda3:
     st.write(f"Average weekly hours by month. With about 5 years of data, one big release can lift a month's average.")
 
 # -----------------------------------------------------------------------------
-# 10. MANAGEMENT INSIGHTS & RECOMMENDATIONS (Glow HTML Symmetrical Layout - image_7b0788.png)
+# 10. INSIGHTS & RECOMMENDATIONS
 # -----------------------------------------------------------------------------
 st.markdown("<div class='section-title'>Management Insights & Strategic Playbook</div>", unsafe_allow_html=True)
 
@@ -782,7 +782,7 @@ else:
     rec_three = "Check the release schedule before acting on the forecast, because the models do not know about upcoming titles."
     rec_four = "Use category forecasts as a direction only, since their errors are higher than the total."
 
-# Unified HTML Flex Row to guarantee absolute symmetrical matching height (Fixes image_7b0788.png)
+# One flex row keeps both cards the same height
 st.markdown(
     f"""
     <div class="insights-flex-container">

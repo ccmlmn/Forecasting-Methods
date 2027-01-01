@@ -10,6 +10,8 @@
 
 Short-horizon demand forecasting on Netflix's global weekly Top 10 data. 255 weeks of history (Jul 2021 – May 2026), seven models compared over 12 separate 8-week backtests, and an 8-week forecast served through a Streamlit dashboard.
 
+![Streamlit dashboard](images/dashboard.png)
+
 ## Table of Contents
 
 - [Business Problem](#business-problem)
@@ -45,6 +47,8 @@ Each model predicts 8 weeks ahead using past data only. This is repeated over 12
 | Naive              |     151,919,000 |     132,216,700 |     19.37% |
 
 The top models are close: Seasonal Naive has the lowest MAPE and MAE, while Linear Regression has the lowest RMSE.
+
+![Weekly hours viewed with the 8-week forecast](images/forecast.png)
 
 **Forecast** (`2026-05-24` → `2026-07-12`): ~5.76B total hours, ~720.4M weekly average, using Seasonal Naive.
 
@@ -87,6 +91,7 @@ The CSVs are included in the repo, so the dashboard runs straight away. If one i
 ├── Netflix_Forecasting_Project.ipynb   # Cleaning → EDA → modelling → forecast
 ├── app.py                              # Streamlit dashboard
 ├── requirements.txt
+├── images/                             # Screenshots used in this README
 ├── *.png                               # Figures written by the notebook (gitignored)
 └── Data/
     ├── 2026-05-25_global_weekly.csv        # Raw input
